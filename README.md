@@ -121,7 +121,7 @@ curl "http://localhost:8000/generate?tempo=104&bars=8&density=0.6&structure=intr
 
 ## Deploy: Netlify + Render
 - `web/` en Netlify (`netlify.toml`, variable `API_BASE_URL` con la URL del backend).
-- `src/app.py` en Render (`render.yaml`, `MODEL_PATH=models/candombe_v2.pt`).
+- `src/app.py` en Render (`render.yaml`, `MODEL_PATH=models/candombe_v3.pt`, incluido en el repo; `requirements-api.txt` usa torch de CPU).
 
 ## Limitaciones conocidas
 - El checkpoint incluido esta entrenado solo con el corpus sintetico: suena a las reglas con variaciones. El salto de calidad viene de entrenar con el dataset real y grabaciones propias multipista.
