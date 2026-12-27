@@ -4,6 +4,7 @@ import sys
 from typing import List, Optional
 
 import numpy as np
+import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -33,6 +34,10 @@ logger = logging.getLogger("neuro-candombe")
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+# The model is small: extra threads barely cut latency but multiply CPU use, and
+# on a shared-CPU host they can end up fighting over the same fraction of a core.
+torch.set_num_threads(max(1, int(os.environ.get("TORCH_THREADS", "1"))))
 
 API_VERSION = 3
 MODEL_PATH = os.environ.get("MODEL_PATH", "models/candombe_v3.pt")
@@ -315,7 +320,7 @@ def toques():
 
 @app.get("/health")
 def health():
-    return {"ok": True, "version": API_VERSION, "model_loaded": model is not None, "model_path": MODEL_PATH}
+    return {"ok": True, "version": API_VERSION, "model_loaded": model is not None, "model_path": MODEL_PATH, "torch_threads": torch.get_num_threads()}
 
 
 # Serve web/ directory at root after API routes so `/generate` is not shadowed.
